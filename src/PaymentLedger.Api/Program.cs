@@ -34,10 +34,10 @@ builder.Services.AddSwaggerGen(c =>
 
 builder.Services.AddPaymentLedger(builder.Configuration);
 
-var jwtKey = builder.Configuration["Jwt:Key"] ?? "DemoSuperSecretSigningKeyForLocalDevOnly_ChangeInProd_2026!";
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
+        var jwtKey = builder.Configuration["Jwt:Key"]!;
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
@@ -54,6 +54,15 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
+// Fail closed: the API does not start without its secrets.
+foreach (var setting in new[] { "Jwt:Key", "Auth:Username", "Auth:Password" })
+{
+    if (string.IsNullOrWhiteSpace(app.Configuration[setting]))
+        throw new InvalidOperationException($"Missing required setting '{setting}'. See README.md.");
+}
+if (Encoding.UTF8.GetByteCount(app.Configuration["Jwt:Key"]!) < 32)
+    throw new InvalidOperationException("'Jwt:Key' must be at least 32 bytes.");
+
 app.UseSwagger();
 app.UseSwaggerUI();
 
@@ -64,3 +73,5 @@ app.MapGet("/health", () => Results.Ok(new { status = "healthy", utc = DateTime.
 app.MapControllers();
 
 app.Run();
+
+public partial class Program { }
