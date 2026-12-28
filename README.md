@@ -28,11 +28,17 @@ tests/
 ```bash
 dotnet restore
 dotnet test
+
+# one-time: set the signing key and operator login (stored outside the repo)
+dotnet user-secrets set "Jwt:Key" "<random string, 32+ characters>" --project src/PaymentLedger.Api
+dotnet user-secrets set "Auth:Username" "<username>" --project src/PaymentLedger.Api
+dotnet user-secrets set "Auth:Password" "<password>" --project src/PaymentLedger.Api
+
 dotnet run --project src/PaymentLedger.Api
 ```
 
 Open Swagger UI at `http://localhost:5000/swagger` (or the port printed in the console):
-1. Call `POST /api/auth/token` with any username/password to get a JWT.
+1. Call `POST /api/auth/token` with the username and password you set above to get a JWT. The API refuses to start if these settings are missing.
 2. Click **Authorize** in Swagger and paste `Bearer <token>`.
 3. Create accounts via `POST /api/payments/accounts` and transfer funds via `POST /api/payments/transfer`.
 
@@ -40,5 +46,9 @@ Open Swagger UI at `http://localhost:5000/swagger` (or the port printed in the c
 
 ```bash
 docker build -t payment-ledger-api .
-docker run -p 8080:8080 payment-ledger-api
+docker run -p 8080:8080 \
+  -e Jwt__Key="<random string, 32+ characters>" \
+  -e Auth__Username="<username>" \
+  -e Auth__Password="<password>" \
+  payment-ledger-api
 ```
