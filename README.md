@@ -1,10 +1,23 @@
 # PaymentLedger Clean API (.NET 8)
 
-A reference **ASP.NET Core 8 Web API** demonstrating **Clean Architecture**, **JWT Bearer authentication**, **Entity Framework Core** (InMemory for quick local demo / SQL Server ready), **XUnit + Moq** unit tests, **Docker** multi-stage build, and **GitHub Actions CI**.
+[![.NET CI](https://github.com/Karthik-Projects-Works/dotnet-clean-payments-api/actions/workflows/ci.yml/badge.svg)](https://github.com/Karthik-Projects-Works/dotnet-clean-payments-api/actions/workflows/ci.yml)
+[![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-> Built by **Karthik T** as a clean, original public architecture sample (contains zero client or employer code).
+A reference **ASP.NET Core 8 Web API** demonstrating **Clean Architecture**, **JWT Bearer authentication** with fail-closed startup secret validation, **Entity Framework Core** (InMemory for quick local demo / SQL Server ready), **xUnit + Moq** unit tests, **`WebApplicationFactory` integration tests**, **Docker** multi-stage build, and **GitHub Actions CI**.
+
+> Built by **Karthik T** ([karthik-dotnet.vercel.app](https://karthik-dotnet.vercel.app) · [LinkedIn](https://www.linkedin.com/in/karthik-t-82b8b492/)) as a clean, original public architecture sample (contains zero client or employer code).
 
 ## Architecture
+
+```mermaid
+flowchart LR
+    API["PaymentLedger.Api<br/>Controllers · JWT · Swagger"] --> APP["PaymentLedger.Application<br/>DTOs · PaymentService"]
+    INFRA["PaymentLedger.Infrastructure<br/>EF Core · Repositories · JWT"] --> APP
+    APP --> DOM["PaymentLedger.Domain<br/>Entities · Interfaces"]
+    INFRA --> DOM
+    TEST["PaymentLedger.UnitTests<br/>xUnit · Moq · WebApplicationFactory"] --> API
+```
 
 ```
 src/
@@ -13,15 +26,15 @@ src/
 ├── PaymentLedger.Infrastructure/  # EF Core AppDbContext, Repositories, JWT Token Generator
 └── PaymentLedger.Api/             # Controllers, JWT Auth Middleware, Swagger, Health Check
 tests/
-└── PaymentLedger.UnitTests/       # XUnit + Moq unit tests for transfer & validation rules
+└── PaymentLedger.UnitTests/       # xUnit + Moq unit tests & WebApplicationFactory auth tests
 ```
 
 ## Key Features
 - **Clean Architecture & SOLID:** Strict dependency direction (`Api -> Application -> Domain`, `Infrastructure -> Application -> Domain`).
-- **JWT Authentication:** `/api/auth/token` issues signed JWT Bearer tokens protecting `/api/payments/*` endpoints.
+- **Secure JWT Auth (Fail-Closed):** Refuses to start if `Jwt:Key` (32+ bytes), `Auth:Username`, or `Auth:Password` is missing; validates credentials using constant-time SHA-256 comparison (`CryptographicOperations.FixedTimeEquals`).
 - **EF Core Persistence:** Runs out of the box with EF Core InMemory; switches to **SQL Server** automatically when `ConnectionStrings:DefaultConnection` is configured.
-- **Automated Testing:** XUnit unit tests covering successful transfers, insufficient funds, negative/zero amounts, and cross-currency guards.
-- **Containerized & CI-Ready:** Multi-stage `Dockerfile` and `.github/workflows/ci.yml`.
+- **Automated Testing:** Unit tests covering transfers, insufficient funds, negative/zero amounts, and cross-currency guards, plus HTTP integration tests for auth enforcement.
+- **Containerized & CI-Ready:** Multi-stage `Dockerfile`, `.dockerignore`, and `.github/workflows/ci.yml`.
 
 ## Run Locally
 
@@ -52,3 +65,6 @@ docker run -p 8080:8080 \
   -e Auth__Password="<password>" \
   payment-ledger-api
 ```
+
+## License
+MIT © [Karthik T](https://github.com/Karthik-Projects-Works)
