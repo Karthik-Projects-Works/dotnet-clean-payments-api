@@ -1,12 +1,14 @@
-# PaymentLedger Clean API (.NET 8)
+# PaymentLedger Clean API (.NET 10 LTS)
 
 [![.NET CI](https://github.com/Karthik-Projects-Works/dotnet-clean-payments-api/actions/workflows/ci.yml/badge.svg)](https://github.com/Karthik-Projects-Works/dotnet-clean-payments-api/actions/workflows/ci.yml)
-[![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![.NET 10 LTS](https://img.shields.io/badge/.NET-10.0%20LTS-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-A reference **ASP.NET Core 8 Web API** demonstrating **Clean Architecture**, **JWT Bearer authentication** with fail-closed startup secret validation, **Entity Framework Core** (InMemory for quick local demo / SQL Server ready), **xUnit + Moq** unit tests, **`WebApplicationFactory` integration tests**, **Docker** multi-stage build, and **GitHub Actions CI**.
+A reference **ASP.NET Core 10 Web API** demonstrating **Clean Architecture**, **JWT Bearer authentication** with fail-closed startup secret validation, **Entity Framework Core** (InMemory for quick local demo / SQL Server ready), **xUnit + Moq** unit tests, **`WebApplicationFactory` integration tests**, **Docker** multi-stage build, and **GitHub Actions CI**.
 
 > Built by **Karthik T** ([karthik-dotnet.vercel.app](https://karthik-dotnet.vercel.app) · [LinkedIn](https://www.linkedin.com/in/karthik-t-82b8b492/)) as a clean, original public architecture sample (contains zero client or employer code).
+
+> **Sample scope:** This is an educational payment-ledger reference, not a production payment gateway. The default in-memory database is non-durable; use synthetic data only.
 
 ## Architecture
 
@@ -38,6 +40,8 @@ tests/
 
 ## Run Locally
 
+Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) before running the commands below.
+
 ```bash
 dotnet restore
 dotnet test
@@ -50,9 +54,9 @@ dotnet user-secrets set "Auth:Password" "<password>" --project src/PaymentLedger
 dotnet run --project src/PaymentLedger.Api
 ```
 
-Open Swagger UI at `http://localhost:5000/swagger` (or the port printed in the console):
+Open Swagger UI at `http://localhost:5079/swagger` (or the port printed in the console):
 1. Call `POST /api/auth/token` with the username and password you set above to get a JWT. The API refuses to start if these settings are missing.
-2. Click **Authorize** in Swagger and paste `Bearer <token>`.
+2. Click **Authorize** in Swagger and paste the access token (Swagger adds the `Bearer` prefix).
 3. Create accounts via `POST /api/payments/accounts` and transfer funds via `POST /api/payments/transfer`.
 
 ## Run with Docker
@@ -65,6 +69,10 @@ docker run -p 8080:8080 \
   -e Auth__Password="<password>" \
   payment-ledger-api
 ```
+
+## Project Governance
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for changes and [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
 
 ## License
 MIT © [Karthik T](https://github.com/Karthik-Projects-Works)
